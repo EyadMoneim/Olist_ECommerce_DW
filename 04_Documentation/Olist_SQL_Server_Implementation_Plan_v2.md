@@ -1,6 +1,6 @@
 # Olist SQL Server Implementation Plan v2
 
-**Status:** proposed for team/TA review. This is a design and DDL deliverable only; no SQL was executed and no database was created.
+**Status:** proposed for team/TA review. This is a design and DDL deliverable only; no SQL was executed and no database was created. The DDL is statically validated against the source CSVs (284 checks, no findings; see the README) and the diagrams are in `Olist_ERD.md`.
 
 ## Inputs reviewed
 
@@ -58,7 +58,7 @@ Use a package per source domain or one package with a source-file parameter; eac
 | Required component | Realistic use |
 |---|---|
 | Excel Source | Read `Data Dictionary!A5:H57` from the existing workbook into `audit.SourceColumnMapSnapshot`; row 5 contains the eight actual metadata headers and rows 6–57 contain the 52 source-column records. Exclude row 59, which is a data-quality note rather than a dictionary record. It must not be treated as Olist business data. |
-| Flat File Source | Read each of the nine CSVs with the exact checked headers; preserve the original text before conversion. |
+| Flat File Source | Read each of the nine CSVs with the exact checked headers; preserve the original text before conversion. `product_category_name_translation.csv` is the only file that starts with a UTF-8 byte-order mark: strip it in the reader, otherwise the first header arrives as `\ufeffproduct_category_name` and the column mapping fails. |
 | OLE DB Source | Read validated parent/core rows for dimensional loads and lookups, or read existing dimension keys for fact loads. |
 | Data Conversion | Convert source text to the target integer, decimal, date/time, and Unicode types; send conversion failures to the error path. |
 | Derived Column | Add ETL run metadata and derive date keys (`YYYYMMDD`) from supplied dates. Calculate delivery-day metrics with SQL `DATEDIFF(day, ...)` while loading the order-grain delivery fact. |
@@ -111,5 +111,8 @@ Type conversion must be guarded (e.g., `TRY_CONVERT` or SSIS error outputs) so m
 
 - Checked that the DDL's raw source columns and typed core columns correspond to CSV headers; every fact/dimension reference is described above and declared in the DDL.
 - Reviewed PK/FK parent-before-child order and distinct grains; no SQL execution or database creation was performed.
+- `05_Scripts/validate_ddl.py` re-checks the DDL from its own text: 284 checks, no findings. It covers primary keys, duplicate object names, every FK target existing and being a PK/UNIQUE key, FK type matches, parent-before-child creation order, `raw` columns against the CSV headers, typed coverage of every source column, `NOT NULL` columns against blank values, and character widths, `DECIMAL` precision and integer ranges against the observed values.
+- The whole script parses as T-SQL in 44 `GO` batches with no syntax error; the six `IF NOT EXISTS ... BEGIN ... END` seed blocks are opaque to that parser and were reviewed by hand instead.
+- Still unverified: no SQL Server instance has run this script, so runtime errors, permissions, collation and load behaviour remain open.
 
 

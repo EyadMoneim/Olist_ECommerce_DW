@@ -1,5 +1,8 @@
 /*
-  Olist SQL Server implementation draft v2 — DDL only; DO NOT EXECUTE yet.
+  Olist SQL Server implementation v2 — DDL only.
+  Not yet executed against a live SQL Server instance: the first real run is still
+  an open task. Statically validated against the source CSVs (284 checks, no
+  findings) and parsed as T-SQL without syntax errors; see the README, Validation.
   Idempotent on a clean target: creates missing schemas/tables and never drops data.
   If an older object with one of these names already exists, this script skips it;
   inspect and migrate that object deliberately before relying on this version.

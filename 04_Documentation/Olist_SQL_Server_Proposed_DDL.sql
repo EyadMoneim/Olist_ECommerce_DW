@@ -1,5 +1,8 @@
 /*
   Olist proposed SQL Server DDL — DRAFT ONLY
+  SUPERSEDED by Olist_SQL_Server_Implementation_v2.sql. Kept for history only;
+  do not run this file. It has no audit schema, no ETL metadata columns and no
+  mart layer, and it creates schemas without the IF-missing guard.
   No database was created and this script was not executed.
 
   raw: text landing tables. Load all CSV rows, including duplicates; no keys.

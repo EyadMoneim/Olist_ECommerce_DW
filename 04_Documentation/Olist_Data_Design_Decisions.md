@@ -1,7 +1,8 @@
 # Olist Data Design Decisions
 
 **Status:** proposed for team approval; based on the current nine CSV files and the existing profiling report.  
-**Scope:** design only. No database was created and no SQL was executed.
+**Scope:** design only. No database was created and no SQL was executed. The DDL is statically validated against the source CSVs (284 checks, no findings; see the README).  
+**Diagrams:** `Olist_ERD.md` in this folder, generated from the DDL by `05_Scripts/generate_erd.py`.
 
 ## Files inspected
 
